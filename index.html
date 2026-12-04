@@ -34,14 +34,21 @@
        ============================ -->
   <section id="view-login" class="login-shell hidden">
     <div class="login-card">
-      <div class="brand-lockup">
-        <span class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <rect x="4" y="4" width="16" height="16" rx="4" stroke="#D9F94C" stroke-width="2.2"/>
-            <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </span>
-        <span>KoreksiKu</span>
+      <div class="login-card-top">
+        <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="4" stroke="#D9F94C" stroke-width="2.2"/>
+              <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>KoreksiKu</span>
+        </div>
+        <div id="login-gas-config-wrap" class="hidden">
+          <button type="button" class="icon-gear-btn" onclick="openGasConfigDialog()" title="Pengaturan Koneksi Server" aria-label="Pengaturan Koneksi Server">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
       </div>
       <h1 class="login-title">Masuk <span>ke ruang koreksi</span></h1>
       <p class="login-sub">Masuk sebagai Admin atau Guru untuk mengelola instrumen penilaian dan koreksi nilai siswa.</p>
@@ -60,13 +67,8 @@
           <span>Masuk ke Aplikasi</span>
         </button>
       </form>
-      <p style="margin: 1rem 0 0; font-size: 0.76rem; color: var(--ink-muted); text-align: center;">
-        Akses awal default Admin: <span class="mono">admin</span> / <span class="mono">admin123</span>
-      </p>
-      <div id="login-gas-config-wrap" class="hidden" style="margin-top:0.85rem; text-align:center;">
-        <button type="button" class="btn btn-soft btn-sm" onclick="openGasConfigDialog()">Atur URL Backend Google Sheets</button>
-      </div>
     </div>
+    <p class="login-copyright">&copy; 2026 FalovaDigitalWorks++. All Rights Reserved.</p>
   </section>
 
   <!-- ============================
@@ -837,6 +839,8 @@
           </div>
         </div>
       </section>
+
+      <footer class="app-copyright no-print">&copy; 2026 FalovaDigitalWorks++. All Rights Reserved.</footer>
     </main>
 
     <!-- MOBILE BOTTOM NAV + BUTTON LAINNYA -->
