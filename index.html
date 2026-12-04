@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>App KoreksiKu — Koreksi Pilihan Ganda &amp; Essay</title>
+  <?!= include('css'); ?>
+</head>
+<body>
+
+  <!-- PROGRESS BAR GLOBAL -->
+  <div id="top-progress-bar" class="top-progress-bar" aria-hidden="true"></div>
+
+  <!-- ============================
+       SPLASH BOOT (CEK SESI CEPAT)
+       ============================ -->
+  <section id="view-splash" class="login-shell">
+    <div class="splash-card">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="16" rx="4" stroke="#D9F94C" stroke-width="2.2"/>
+            <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>KoreksiKu</span>
+      </div>
+      <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p style="margin:0.5rem 0 0; font-size:0.84rem; color:var(--ink-secondary);">Menyiapkan ruang kerja...</p>
+    </div>
+  </section>
+
+  <!-- ============================
+       HALAMAN LOGIN
+       ============================ -->
+  <section id="view-login" class="login-shell hidden">
+    <div class="login-card">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="16" rx="4" stroke="#D9F94C" stroke-width="2.2"/>
+            <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>KoreksiKu</span>
+      </div>
+      <h1 class="login-title">Masuk <span>ke ruang koreksi</span></h1>
+      <p class="login-sub">Masuk sebagai Admin atau Guru untuk mengelola instrumen penilaian dan koreksi nilai siswa.</p>
+
+      <form id="login-form">
+        <div class="field-group">
+          <label class="field-label" for="login-username">Username</label>
+          <input id="login-username" class="input" type="text" autocomplete="username" placeholder="Contoh: admin atau guru1" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="login-password">Password</label>
+          <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="Masukkan password Anda" required>
+        </div>
+        <div id="login-error" class="pill-badge pill-red hidden" style="margin-bottom: 0.9rem; width: 100%; justify-content: center;"></div>
+        <button id="btn-login-submit" class="btn btn-primary" type="submit" style="width: 100%;">
+          <span>Masuk ke Aplikasi</span>
+        </button>
+      </form>
+      <p style="margin: 1rem 0 0; font-size: 0.76rem; color: var(--ink-muted); text-align: center;">
+        Akses awal default Admin: <span class="mono">admin</span> / <span class="mono">admin123</span>
+      </p>
+      <div id="login-gas-config-wrap" class="hidden" style="margin-top:0.85rem; text-align:center;">
+        <button type="button" class="btn btn-soft btn-sm" onclick="openGasConfigDialog()">Atur URL Backend Google Sheets</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================
+       APLIKASI UTAMA
+       ============================ -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- MOBILE HEADER -->
+    <header class="mobile-topbar">
+      <div class="brand-lockup" style="font-size: 1.05rem;">
+        <span class="brand-mark" style="inline-size: 30px; block-size: 30px;" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="16" height="16" rx="4" stroke="#D9F94C" stroke-width="2.2"/>
+            <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>KoreksiKu</span>
+      </div>
+      <div class="toolbar-group">
+        <span id="mobile-role-badge" class="pill-badge pill-dark">USER</span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="refreshCurrentView(true)" aria-label="Refresh data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="sidebar" aria-label="Navigasi Utama">
+      <div>
+        <div class="brand-lockup" style="padding-inline: 0.45rem;">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="4" stroke="#D9F94C" stroke-width="2.2"/>
+              <path d="M8.5 12.2L11 14.7L15.8 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>KoreksiKu</span>
+        </div>
+
+        <nav class="sidebar-nav" id="desktop-nav">
+          <button type="button" class="nav-item is-active" data-view="dashboard" onclick="navigateTo('dashboard')">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+              <span>Dashboard</span>
+            </span>
+            <span class="nav-active-dot"></span>
+          </button>
+          <button type="button" class="nav-item" data-view="instrumen" onclick="navigateTo('instrumen')">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+              <span>Instrumen Ujian</span>
+            </span>
+            <span class="nav-active-dot"></span>
+          </button>
+          <button type="button" class="nav-item" data-view="koreksi" onclick="navigateTo('koreksi')">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Koreksi Nilai</span>
+            </span>
+            <span class="nav-active-dot"></span>
+          </button>
+          <button type="button" class="nav-item" data-view="rekap" onclick="navigateTo('rekap')">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+              <span>Rekap &amp; Analisis</span>
+            </span>
+            <span class="nav-active-dot"></span>
+          </button>
+          <button type="button" class="nav-item" data-view="master" onclick="navigateTo('master')">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Siswa, Kelas &amp; Mapel</span>
+            </span>
+            <span class="nav-active-dot"></span>
+          </button>
+          <button type="button" class="nav-item hidden" id="nav-users-desktop" data-view="users" onclick="navigateTo('users')">
+            <span class="nav-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+              <span>Kelola User</span>
+            </span>
+            <span class="nav-active-dot"></span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="user-avatar" id="sidebar-avatar">AD</div>
+          <div class="user-meta">
+            <strong id="sidebar-username">Administrator</strong>
+            <span id="sidebar-role">ADMIN</span>
+          </div>
+        </div>
+        <button type="button" class="nav-item" data-view="pengaturan" onclick="navigateTo('pengaturan')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span>Pengaturan Akun</span>
+          </span>
+          <span class="nav-active-dot"></span>
+        </button>
+        <button type="button" class="nav-item" onclick="handleLogout()">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Keluar</span>
+          </span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-area">
+      <!-- TOPBAR SEARCH & REFRESH -->
+      <div class="topbar">
+        <div class="search-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#686864" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="global-search-input" type="search" placeholder="Cari siswa, kelas, mapel, atau ujian..." aria-label="Pencarian cepat">
+          <span class="kbd-hint">Ctrl+K</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="refreshCurrentView(true)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>Refresh Data</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openInstrumenModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Buat Instrumen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- VIEW 1: DASHBOARD (LAYOUT REFERENSI GAMBAR) -->
+      <section id="view-dashboard" class="app-view">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow" id="dash-eyebrow">APP KOREKSIKU &middot; PANEL PENILAIAN</div>
+            <h1 class="page-title"><span id="dash-role-word" style="font-weight: 800; color: #111111;">Admin</span> <span>home</span></h1>
+            <p class="page-sub" id="dash-subtitle">Memuat ringkasan kelas, siswa, dan hasil koreksi...</p>
+          </div>
+          <div class="segmented-pill" role="group" aria-label="Rentang waktu ringkasan">
+            <button type="button" class="seg-btn is-active" data-range="ALL" onclick="setDashboardRange('ALL')">Semua</button>
+            <button type="button" class="seg-btn" data-range="MONTH" onclick="setDashboardRange('MONTH')">Bulan ini</button>
+          </div>
+        </div>
+
+        <!-- STATUS STRIP -->
+        <div class="status-strip" role="region" aria-label="Status sistem">
+          <div class="status-strip-head">
+            <div class="status-strip-label">STATUS SISTEM</div>
+            <div class="status-live"><span class="dot-live"></span> Live</div>
+          </div>
+          <div class="status-items" id="dash-status-items">
+            <div class="status-item"><span class="dot-live"></span><div><strong>Google Sheets</strong><span>Terhubung</span></div></div>
+          </div>
+        </div>
+
+        <!-- 6 KARTU BENTO PASTEL -->
+        <div class="section-bar">
+          <h2>Ringkasan <span>koreksi &amp; penilaian</span></h2>
+          <span class="section-caption" id="dash-scope-caption">PILIHAN GANDA &amp; ESSAY &middot; SKALA NILAI 100</span>
+        </div>
+
+        <div class="bento-grid" id="dash-bento-grid">
+          <div class="bento-card bento-olive" onclick="navigateTo('rekap')">
+            <div class="bento-top">
+              <div class="bento-title">Koreksi masuk</div>
+              <span class="bento-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </div>
+            <div class="bento-motif" aria-hidden="true">
+              <svg width="78" height="38" viewBox="0 0 80 40" fill="none"><ellipse cx="40" cy="20" rx="34" ry="12" stroke="#fff" stroke-width="1.3"/><ellipse cx="40" cy="20" rx="20" ry="6" stroke="#fff" stroke-width="1.3"/><circle cx="40" cy="20" r="2.5" fill="#fff"/></svg>
+            </div>
+            <div class="bento-bottom">
+              <div class="bento-metric-row">
+                <span class="bento-value" id="metric-koreksi">0</span>
+                <span class="bento-badge" id="badge-koreksi">Aktif</span>
+              </div>
+              <div class="bento-desc">Lembar jawaban siswa yang selesai dikoreksi</div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-lavender" onclick="navigateTo('rekap')">
+            <div class="bento-top">
+              <div class="bento-title">Ketuntasan KKM %</div>
+              <span class="bento-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </div>
+            <div class="bento-motif" aria-hidden="true">
+              <svg width="78" height="38" viewBox="0 0 80 40" fill="none"><path d="M12 34 A28 28 0 0 1 68 34" stroke="#fff" stroke-width="1.3"/><path d="M22 34 A18 18 0 0 1 58 34" stroke="#fff" stroke-width="1.3"/><line x1="8" y1="34" x2="72" y2="34" stroke="#fff" stroke-width="1.2"/></svg>
+            </div>
+            <div class="bento-bottom">
+              <div class="bento-metric-row">
+                <span class="bento-value" id="metric-tuntas">0%</span>
+                <span class="bento-badge" id="badge-tuntas">0 Tuntas</span>
+              </div>
+              <div class="bento-desc">Persentase nilai memenuhi batas KKM ujian</div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-coral" onclick="navigateTo('rekap')">
+            <div class="bento-top">
+              <div class="bento-title">Rata-rata nilai</div>
+              <span class="bento-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </div>
+            <div class="bento-motif" aria-hidden="true">
+              <svg width="78" height="38" viewBox="0 0 80 40" fill="none"><polyline points="6,22 24,22 30,8 36,34 42,15 48,22 74,22" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="60" cy="22" r="5" stroke="#fff" stroke-width="1.3"/></svg>
+            </div>
+            <div class="bento-bottom">
+              <div class="bento-metric-row">
+                <span class="bento-value" id="metric-rata">0</span>
+                <span class="bento-badge">Maks 100</span>
+              </div>
+              <div class="bento-desc">Skor gabungan PG &amp; Essay ternormalisasi</div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-amber" onclick="navigateTo('instrumen')">
+            <div class="bento-top">
+              <div class="bento-title">Instrumen aktif</div>
+              <span class="bento-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </div>
+            <div class="bento-motif" aria-hidden="true">
+              <svg width="78" height="38" viewBox="0 0 80 40" fill="none"><circle cx="40" cy="20" r="14" stroke="#fff" stroke-width="1.3"/><circle cx="40" cy="20" r="9" stroke="#fff" stroke-dasharray="3 3" stroke-width="1.2"/><path d="M40 20 L48 14" stroke="#fff" stroke-width="1.5"/></svg>
+            </div>
+            <div class="bento-bottom">
+              <div class="bento-metric-row">
+                <span class="bento-value" id="metric-instrumen">0</span>
+                <span class="bento-badge">Siap Koreksi</span>
+              </div>
+              <div class="bento-desc">Paket soal kustom PG &amp; Essay tersedia</div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-rose" onclick="navigateTo('master')">
+            <div class="bento-top">
+              <div class="bento-title">Siswa terdaftar</div>
+              <span class="bento-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </div>
+            <div class="bento-motif" aria-hidden="true">
+              <svg width="78" height="38" viewBox="0 0 80 40" fill="none"><path d="M40 5v30M25 20h30M29 9l22 22M51 9L29 31" stroke="#fff" stroke-width="1.2"/></svg>
+            </div>
+            <div class="bento-bottom">
+              <div class="bento-metric-row">
+                <span class="bento-value" id="metric-siswa">0</span>
+                <span class="bento-badge">Paste Excel</span>
+              </div>
+              <div class="bento-desc">Data siswa aktif lintas kelas</div>
+            </div>
+          </div>
+
+          <div class="bento-card bento-mint" onclick="navigateTo('master')">
+            <div class="bento-top">
+              <div class="bento-title">Kelas &amp; mapel</div>
+              <span class="bento-arrow" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg></span>
+            </div>
+            <div class="bento-motif" aria-hidden="true">
+              <svg width="78" height="38" viewBox="0 0 80 40" fill="none"><path d="M8 22 Q20 8 32 22 T56 22 T74 18" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="32" cy="22" r="2.5" fill="#fff"/><circle cx="56" cy="22" r="2.5" fill="#fff"/></svg>
+            </div>
+            <div class="bento-bottom">
+              <div class="bento-metric-row">
+                <span class="bento-value" id="metric-kelas-mapel">0/0</span>
+                <span class="bento-badge" id="badge-users">0 User</span>
+              </div>
+              <div class="bento-desc">Rasio kelas aktif &amp; mata pelajaran aktif</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AKTIVITAS KOREKSI TERBARU -->
+        <div class="card">
+          <div class="card-head">
+            <h3>Hasil Koreksi Terbaru</h3>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-soft btn-sm" onclick="navigateTo('koreksi')">Mulai Koreksi Cepat</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="navigateTo('rekap')">Lihat Rekap Lengkap</button>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabel hasil koreksi terbaru">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Siswa</th>
+                  <th>Kelas</th>
+                  <th>Ujian &amp; Mapel</th>
+                  <th>Nilai</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-recent-tbody">
+                <tr><td colspan="5" style="text-align:center; color:var(--ink-muted);">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INSTRUMEN UJIAN -->
+      <section id="view-instrumen" class="app-view hidden">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">PERANCANGAN SOAL &amp; BOBOT</div>
+            <h1 class="page-title">Instrumen <span>penilaian</span></h1>
+            <p class="page-sub">Atur jumlah Pilihan Ganda, Essay, bobot tiap nomor, serta kunci jawaban. Nilai maksimal otomatis tepat 100.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openInstrumenModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Tambah Instrumen</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex: 1;">
+              <input id="ins-filter-search" class="input" type="search" placeholder="Cari judul ujian / kode..." style="max-inline-size: 240px;">
+              <select id="ins-filter-kelas" class="select" style="max-inline-size: 170px;"><option value="">Semua Kelas</option></select>
+              <select id="ins-filter-mapel" class="select" style="max-inline-size: 190px;"><option value="">Semua Mapel</option></select>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadInstrumenList(1, true)">Terapkan Filter</button>
+          </div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Daftar instrumen penilaian">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID &amp; Judul Ujian</th>
+                  <th>Kelas &amp; Mapel</th>
+                  <th>Komposisi Soal</th>
+                  <th>KKM / Bobot</th>
+                  <th>Progress</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="ins-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="ins-pagination"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: KOREKSI NILAI -->
+      <section id="view-koreksi" class="app-view hidden">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">PENGOREKSIAN CEPAT &amp; MASSAL</div>
+            <h1 class="page-title">Koreksi <span>PG &amp; Essay</span></h1>
+            <p class="page-sub">Pilih instrumen lalu koreksi via tombol tap cepat di HP/Laptop atau paste nilai massal dari Excel.</p>
+          </div>
+          <div class="segmented-pill" role="group" aria-label="Mode koreksi">
+            <button type="button" class="seg-btn is-active" id="tab-koreksi-tap" onclick="switchKoreksiMode('tap')">Tap Cepat</button>
+            <button type="button" class="seg-btn" id="tab-koreksi-excel" onclick="switchKoreksiMode('excel')">Paste Excel Massal</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar" style="margin-bottom: 0;">
+            <div class="toolbar-group" style="flex: 1;">
+              <label class="field-label" for="kor-select-instrumen" style="margin:0;">Pilih Instrumen:</label>
+              <select id="kor-select-instrumen" class="select" style="max-inline-size: 420px;" onchange="onSelectKoreksiInstrumen()"></select>
+            </div>
+            <div id="kor-ins-meta" class="pill-badge pill-muted">Belum dipilih</div>
+          </div>
+        </div>
+
+        <!-- MODE TAP CEPAT -->
+        <div id="kor-mode-tap" class="koreksi-layout">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-head" style="margin-bottom:0.65rem;">
+              <h3>Daftar Siswa</h3>
+              <span class="pill-badge pill-muted" id="kor-progress-badge">0/0</span>
+            </div>
+            <input id="kor-student-search" class="input" type="search" placeholder="Filter nama / NIS siswa..." style="margin-bottom: 0.7rem;" oninput="renderKoreksiStudentList()">
+            <div class="student-picker-list" id="kor-student-list"></div>
+          </div>
+
+          <div class="card" id="kor-editor-card" style="margin-bottom:0;">
+            <div id="kor-empty-state" style="text-align:center; padding: 2.5rem 1rem; color: var(--ink-secondary);">
+              Pilih instrumen dan siswa di sebelah kiri untuk mulai mengoreksi.
+            </div>
+            <div id="kor-active-editor" class="hidden">
+              <div class="score-preview-banner">
+                <div>
+                  <div class="eyebrow" id="kor-student-nis">NIS: -</div>
+                  <h2 id="kor-student-name" style="font-size:1.25rem; font-weight:800;">Nama Siswa</h2>
+                  <div id="kor-score-breakdown" style="font-size:0.82rem; color:var(--ink-secondary); margin-top:0.2rem;">Benar PG: 0 | Essay: 0</div>
+                  <div id="kor-wrong-pg-box" style="font-size:0.8rem; margin-top:0.35rem;"></div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:0.72rem; font-weight:700; text-transform:uppercase; color:var(--ink-secondary);">Nilai Akhir (Maks 100)</div>
+                  <div class="score-big" id="kor-live-score">0</div>
+                  <span class="pill-badge pill-amber" id="kor-live-status">BELUM</span>
+                </div>
+              </div>
+
+              <div class="quick-fill-bar" id="kor-quick-fill-bar">
+                <div class="quick-fill-head">
+                  <div>
+                    <strong style="font-size:0.86rem;">Input Sekali Isi (PG &amp; Essay)</strong>
+                    <div style="font-size:0.75rem; color:var(--ink-secondary);">Ketik atau tempel langsung dari Excel &mdash; kotak jawaban &amp; nilai akhir langsung terisi otomatis.</div>
+                  </div>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="clearCurrentStudentDraft()">Kosongkan</button>
+                </div>
+                <div class="quick-fill-grid">
+                  <div id="kor-quick-pg-wrap" class="field-group" style="margin-bottom:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
+                      <span class="field-label">Deret Jawaban PG (per 5 nomor)</span>
+                      <span class="pill-badge pill-muted mono" id="kor-quick-pg-count">0/0</span>
+                    </div>
+                    <div id="kor-quick-pg-chunks" class="pg-chunk-grid"></div>
+                  </div>
+                  <div id="kor-quick-essay-wrap" class="field-group" style="margin-bottom:0;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.4rem;">
+                      <span class="field-label">Deret Skor Essay (per nomor)</span>
+                      <span class="pill-badge pill-muted mono" id="kor-quick-essay-count">0/0</span>
+                    </div>
+                    <div id="kor-quick-essay-chunks" class="pg-chunk-grid"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="kor-pg-section" class="hidden" style="margin-bottom: 1.25rem;">
+                <div class="card-head" style="margin-bottom: 0.65rem;">
+                  <h3>Jawaban Pilihan Ganda</h3>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="fillAllCorrectPg()">Isi Semua Sesuai Kunci</button>
+                </div>
+                <div class="question-builder-grid" id="kor-pg-grid"></div>
+              </div>
+
+              <div id="kor-essay-section" class="hidden" style="margin-bottom: 1.25rem;">
+                <div class="card-head" style="margin-bottom: 0.65rem;">
+                  <h3>Penilaian Soal Essay</h3>
+                  <button type="button" class="btn btn-soft btn-sm" onclick="fillAllMaxEssay()">Maks Semua</button>
+                </div>
+                <div class="question-builder-grid" id="kor-essay-grid"></div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="kor-catatan">Catatan Guru (Opsional)</label>
+                <input id="kor-catatan" class="input" type="text" placeholder="Contoh: Perlu latihan soal cerita...">
+              </div>
+
+              <div class="toolbar-group" style="justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary" onclick="saveCurrentStudentCorrection(false)">Simpan Nilai</button>
+                <button type="button" class="btn btn-primary" onclick="saveCurrentStudentCorrection(true)">Simpan &amp; Siswa Berikutnya</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MODE PASTE EXCEL MASSAL -->
+        <div id="kor-mode-excel" class="card hidden">
+          <div class="card-head">
+            <h3>Paste Massal Hasil Koreksi dari Excel</h3>
+            <span class="pill-badge pill-green">Format Otomatis</span>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--ink-secondary); margin-top: 0;">
+            Salin baris dari Excel dengan urutan kolom: <span class="mono">NIS/NamaSiswa [TAB] DeretJawabanPG (mis. ABCDE...) [TAB] SkorEssay1 [TAB] SkorEssay2 ...</span>
+          </p>
+          <div class="field-group">
+            <label class="field-label" for="kor-excel-textarea">Tempel (Ctrl+V) Data dari Excel di sini</label>
+            <textarea id="kor-excel-textarea" class="textarea" placeholder="Contoh:&#10;2026001&#9;ACBED&#9;14&#9;22&#10;Nadia Putri&#9;ACBDD&#9;15&#9;25" oninput="previewExcelKoreksi()"></textarea>
+          </div>
+          <div class="toolbar">
+            <span id="kor-excel-summary" style="font-size:0.84rem; font-weight:600; color:var(--ink-secondary);">Menunggu data ditempel...</span>
+            <button type="button" class="btn btn-primary" id="btn-save-excel-koreksi" onclick="submitExcelKoreksi()" disabled>Simpan Semua Hasil Koreksi</button>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Pratinjau koreksi massal">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Cocok Dengan Siswa</th>
+                  <th>Jawaban PG</th>
+                  <th>No. PG Salah</th>
+                  <th>Skor Essay</th>
+                  <th>Nilai Akhir</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="kor-excel-preview-tbody">
+                <tr><td colspan="6" style="text-align:center; color:var(--ink-muted);">Belum ada data pratinjau.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: REKAP & ANALISIS BUTIR SOAL -->
+      <section id="view-rekap" class="app-view hidden">
+        <div class="print-only-header">
+          <h2 id="print-title">Laporan Rekap Nilai — App KoreksiKu</h2>
+          <p id="print-meta" style="margin:0.2rem 0 0; font-size:0.88rem;"></p>
+        </div>
+
+        <div class="page-header no-print">
+          <div>
+            <div class="eyebrow">LAPORAN, KKM &amp; ANALISIS SOAL</div>
+            <h1 class="page-title">Rekap <span>&amp; analisis</span></h1>
+            <p class="page-sub">Pantau nilai akhir siswa, ketuntasan KKM, analisis butir soal PG &amp; Essay, ekspor CSV/Excel, atau cetak PDF.</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-primary" onclick="openRekapExcelDialog()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8M8 17h8M10 9H8"/></svg>
+              <span>Download Excel (.xlsx)</span>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="exportRekapCsv()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>CSV</span>
+            </button>
+            <button type="button" class="btn btn-soft" onclick="printRekapPdf()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Cetak PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="toolbar" style="margin-bottom:0;">
+            <div class="toolbar-group" style="flex:1;">
+              <select id="rek-select-instrumen" class="select" style="max-inline-size:320px;" onchange="loadRekapView(1, true)"></select>
+              <select id="rek-filter-status" class="select" style="max-inline-size:170px;" onchange="loadRekapView(1, true)">
+                <option value="">Semua Status</option>
+                <option value="TUNTAS">Tuntas KKM</option>
+                <option value="BELUM">Belum Tuntas</option>
+              </select>
+              <input id="rek-filter-search" class="input" type="search" placeholder="Cari siswa / NIS..." style="max-inline-size:210px;">
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadRekapView(1, true)">Cari</button>
+          </div>
+        </div>
+
+        <!-- RINGKASAN STATISTIK REKAP (GRID 3 KOLOM) -->
+        <div class="bento-grid" style="margin-bottom:1.2rem;">
+          <div class="bento-card bento-mint" style="min-block-size:120px; cursor:default;">
+            <div class="bento-title">Rata-rata / Tertinggi / Terendah</div>
+            <div class="bento-metric-row">
+              <span class="bento-value" id="rek-stat-avg">0</span>
+              <span class="bento-badge" id="rek-stat-minmax">Max 0 &middot; Min 0</span>
+            </div>
+          </div>
+          <div class="bento-card bento-lavender" style="min-block-size:120px; cursor:default;">
+            <div class="bento-title">Siswa Tuntas KKM</div>
+            <div class="bento-metric-row">
+              <span class="bento-value" id="rek-stat-tuntas">0</span>
+              <span class="bento-badge" id="rek-stat-kkm">KKM 75</span>
+            </div>
+          </div>
+          <div class="bento-card bento-coral" style="min-block-size:120px; cursor:default;">
+            <div class="bento-title">Belum Tuntas / Perlu Remedial</div>
+            <div class="bento-metric-row">
+              <span class="bento-value" id="rek-stat-belum">0</span>
+              <span class="bento-badge" id="rek-stat-total">0 Siswa</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Daftar Nilai Siswa</h3>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabel rekap nilai siswa">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>NIS</th>
+                  <th>Nama Siswa</th>
+                  <th>Benar PG</th>
+                  <th>No. PG Salah</th>
+                  <th>Skor Essay</th>
+                  <th>Nilai Akhir</th>
+                  <th>Status KKM</th>
+                </tr>
+              </thead>
+              <tbody id="rek-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar no-print" id="rek-pagination"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Analisis Butir Soal (PG &amp; Essay)</h3>
+            <span style="font-size:0.78rem; color:var(--ink-secondary);">Identifikasi soal termudah &amp; tersukar</span>
+          </div>
+          <div id="rek-analisis-container"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: MASTER DATA (SISWA, KELAS, MAPEL + COPY PASTE EXCEL) -->
+      <section id="view-master" class="app-view hidden">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">DATA TERPUSAT &amp; IMPOR EXCEL</div>
+            <h1 class="page-title">Siswa, <span>Kelas &amp; Mapel</span></h1>
+            <p class="page-sub">Kelola satuan atau copy-paste langsung ratusan baris data dari Microsoft Excel / Google Sheets.</p>
+          </div>
+          <div class="segmented-pill" role="group" aria-label="Pilih tab master data">
+            <button type="button" class="seg-btn is-active" data-mtab="siswa" onclick="switchMasterTab('siswa')">Siswa</button>
+            <button type="button" class="seg-btn" data-mtab="kelas" onclick="switchMasterTab('kelas')">Kelas</button>
+            <button type="button" class="seg-btn" data-mtab="mapel" onclick="switchMasterTab('mapel')">Mapel</button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB SISWA -->
+        <div id="master-tab-siswa" class="card">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex:1;">
+              <input id="siswa-search" class="input" type="search" placeholder="Cari NIS / Nama Siswa..." style="max-inline-size:230px;">
+              <select id="siswa-filter-kelas" class="select" style="max-inline-size:170px;" onchange="loadSiswaList(1, true)"><option value="">Semua Kelas</option></select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadSiswaList(1, true)">Cari</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportMasterCsv('siswa')">Export CSV</button>
+              <button type="button" class="btn btn-soft" onclick="openExcelImportModal('siswa')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Import / Paste Excel</span>
+              </button>
+              <button type="button" class="btn btn-primary" onclick="openSiswaModal()">+ Tambah Siswa</button>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabel daftar siswa">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID / NIS</th>
+                  <th>Nama Lengkap</th>
+                  <th>Kelas</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="siswa-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="siswa-pagination"></div>
+        </div>
+
+        <!-- SUB-TAB KELAS -->
+        <div id="master-tab-kelas" class="card hidden">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex:1;">
+              <input id="kelas-search" class="input" type="search" placeholder="Cari nama kelas / wali..." style="max-inline-size:240px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadKelasList(1, true)">Cari</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportMasterCsv('kelas')">Export CSV</button>
+              <button type="button" class="btn btn-soft" onclick="openExcelImportModal('kelas')">Import / Paste Excel</button>
+              <button type="button" class="btn btn-primary" onclick="openKelasModal()">+ Tambah Kelas</button>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabel daftar kelas">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID Kelas</th>
+                  <th>Nama Kelas</th>
+                  <th>Tingkat</th>
+                  <th>Wali Kelas</th>
+                  <th>Siswa</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kelas-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="kelas-pagination"></div>
+        </div>
+
+        <!-- SUB-TAB MAPEL -->
+        <div id="master-tab-mapel" class="card hidden">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex:1;">
+              <input id="mapel-search" class="input" type="search" placeholder="Cari kode / nama mapel..." style="max-inline-size:240px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadMapelList(1, true)">Cari</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportMasterCsv('mapel')">Export CSV</button>
+              <button type="button" class="btn btn-soft" onclick="openExcelImportModal('mapel')">Import / Paste Excel</button>
+              <button type="button" class="btn btn-primary" onclick="openMapelModal()">+ Tambah Mapel</button>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabel daftar mata pelajaran">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Mata Pelajaran</th>
+                  <th>KKM Default</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="mapel-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="mapel-pagination"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: KELOLA USER (KHUSUS ADMIN) -->
+      <section id="view-users" class="app-view hidden">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">ADMINISTRASI PENGGUNA</div>
+            <h1 class="page-title">Kelola <span>User &amp; Guru</span></h1>
+            <p class="page-sub">Tambahkan akun Guru atau Admin sebanyak yang dibutuhkan tanpa batas.</p>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="openUserModal()">+ Tambah User Baru</button>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="toolbar-group" style="flex:1;">
+              <input id="users-search" class="input" type="search" placeholder="Cari username / nama..." style="max-inline-size:240px;">
+              <select id="users-filter-role" class="select" style="max-inline-size:150px;" onchange="loadUsersList(1, true)">
+                <option value="">Semua Role</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="USER">USER (Guru)</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadUsersList(1, true)">Cari</button>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabel pengguna aplikasi">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID User</th>
+                  <th>Username</th>
+                  <th>Nama Lengkap</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar" id="users-pagination"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: PENGATURAN AKUN -->
+      <section id="view-pengaturan" class="app-view hidden">
+        <div class="page-header">
+          <div>
+            <div class="eyebrow">KEAMANAN &amp; PROFIL</div>
+            <h1 class="page-title">Pengaturan <span>Akun</span></h1>
+            <p class="page-sub">Ubah password akun Anda secara berkala untuk menjaga keamanan data nilai.</p>
+          </div>
+        </div>
+        <div class="card" style="max-inline-size: 480px;">
+          <h3 style="margin-bottom: 1rem;">Ganti Password</h3>
+          <form id="change-password-form">
+            <div class="field-group">
+              <label class="field-label" for="pw-old">Password Lama</label>
+              <input id="pw-old" class="input" type="password" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pw-new">Password Baru (min. 5 karakter)</label>
+              <input id="pw-new" class="input" type="password" minlength="5" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan Password Baru</button>
+          </form>
+        </div>
+        <div id="settings-gas-card" class="card hidden" style="max-inline-size: 620px;">
+          <h3 style="margin-bottom: 0.45rem;">Koneksi Backend Google Apps Script</h3>
+          <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:0;">URL Web App Google Apps Script (<span class="mono">/exec</span>) yang menyimpan database Google Sheets Anda.</p>
+          <div class="toolbar-group">
+            <input id="settings-gas-url" class="input mono" type="url" style="flex:1;" placeholder="https://script.google.com/macros/s/.../exec">
+            <button type="button" class="btn btn-primary" onclick="saveGasUrlFromSettings()">Simpan URL</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAV + BUTTON LAINNYA -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+      <button type="button" class="mob-nav-btn is-active" data-view="dashboard" onclick="navigateTo('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-view="instrumen" onclick="navigateTo('instrumen')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        <span>Instrumen</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-view="koreksi" onclick="navigateTo('koreksi')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Koreksi</span>
+      </button>
+      <button type="button" class="mob-nav-btn" data-view="rekap" onclick="navigateTo('rekap')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/></svg>
+        <span>Rekap</span>
+      </button>
+      <button type="button" class="mob-nav-btn" id="mob-nav-more" onclick="openMobileMoreDialog()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <span>Lainnya</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ============================
+       NATIVE DIALOGS (MODALS)
+       ============================ -->
+
+  <!-- DIALOG MENU LAINNYA (MOBILE) -->
+  <dialog id="dlg-mobile-more" class="app-dialog" closedby="any" aria-labelledby="dlg-more-title">
+    <div class="dialog-head">
+      <h1 id="dlg-more-title">Menu Lainnya</h1>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDialog('dlg-mobile-more')">Tutup</button>
+    </div>
+    <div class="dialog-body" style="display:flex; flex-direction:column; gap:0.55rem;">
+      <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeDialog('dlg-mobile-more'); navigateTo('master');">Siswa, Kelas &amp; Mapel (Paste Excel)</button>
+      <button type="button" id="mob-more-users" class="btn btn-secondary hidden" style="justify-content:flex-start;" onclick="closeDialog('dlg-mobile-more'); navigateTo('users');">Kelola User &amp; Guru</button>
+      <button type="button" class="btn btn-secondary" style="justify-content:flex-start;" onclick="closeDialog('dlg-mobile-more'); navigateTo('pengaturan');">Pengaturan Akun</button>
+      <button type="button" class="btn btn-danger" style="justify-content:flex-start;" onclick="closeDialog('dlg-mobile-more'); handleLogout();">Keluar Aplikasi</button>
+    </div>
+  </dialog>
+
+  <!-- DIALOG INSTRUMEN BUILDER -->
+  <dialog id="dlg-instrumen" class="app-dialog" closedby="any" aria-labelledby="dlg-ins-title" style="width:min(95vw, 840px);">
+    <div class="dialog-head">
+      <h1 id="dlg-ins-title">Buat Instrumen Penilaian</h1>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDialog('dlg-instrumen')">Tutup</button>
+    </div>
+    <form id="form-instrumen" onsubmit="submitInstrumenForm(event)">
+      <div class="dialog-body">
+        <input type="hidden" id="ins-id">
+        <div class="field-group">
+          <label class="field-label" for="ins-judul">Judul Ujian / Penilaian</label>
+          <input id="ins-judul" class="input" type="text" placeholder="Contoh: PTS Ganjil Matematika" required>
+        </div>
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label class="field-label" for="ins-mapel">Mata Pelajaran</label>
+            <select id="ins-mapel" class="select" required onchange="onInsMapelChange()"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ins-kelas">Kelas</label>
+            <select id="ins-kelas" class="select" required></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ins-kkm">KKM (0–100)</label>
+            <input id="ins-kkm" class="input" type="number" min="0" max="100" value="75" required>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label class="field-label" for="ins-jml-pg">Jumlah Soal PG</label>
+            <input id="ins-jml-pg" class="input" type="number" min="0" max="200" value="10" oninput="rebuildInstrumenGrid()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ins-opsi-pg">Opsi Jawaban PG</label>
+            <select id="ins-opsi-pg" class="select" onchange="rebuildInstrumenGrid()">
+              <option value="5">5 Opsi (A – E)</option>
+              <option value="4">4 Opsi (A – D)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ins-jml-essay">Jumlah Soal Essay</label>
+            <input id="ins-jml-essay" class="input" type="number" min="0" max="50" value="2" oninput="rebuildInstrumenGrid()">
+          </div>
+        </div>
+
+        <div class="score-preview-banner" style="padding: 0.75rem 1rem;">
+          <div>
+            <strong style="font-size:0.86rem;">Total Bobot Mentah: <span id="ins-total-bobot" class="mono">0</span></strong>
+            <div style="font-size:0.76rem; color:var(--ink-secondary);">Sistem otomatis menormalisasi agar jika benar semua nilai tepat <strong>100</strong>.</div>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="applyBulkWeightPrompt()">Set Bobot Seragam</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="normalizeWeightsTo100()">Bagi Rata ke 100</button>
+          </div>
+        </div>
+
+        <div id="ins-pg-builder-wrap" style="margin-bottom:1rem;">
+          <div class="card-head" style="margin-bottom:0.55rem;">
+            <h3>Kunci &amp; Bobot Pilihan Ganda</h3>
+            <input id="ins-quick-key-paste" class="input" type="text" placeholder="Atau tempel deret kunci: ABCDE..." style="max-inline-size:230px; min-block-size:32px; font-size:0.78rem;" oninput="applyQuickKeyString(this.value)">
+          </div>
+          <div class="question-builder-grid" id="ins-pg-builder"></div>
+        </div>
+
+        <div id="ins-essay-builder-wrap">
+          <div class="card-head" style="margin-bottom:0.55rem;">
+            <h3>Bobot Maksimal Soal Essay</h3>
+          </div>
+          <div class="question-builder-grid" id="ins-essay-builder"></div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('dlg-instrumen')">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-instrumen">Simpan Instrumen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG MASTER SISWA / KELAS / MAPEL / USER -->
+  <dialog id="dlg-entity" class="app-dialog" closedby="any" aria-labelledby="dlg-entity-title" style="width:min(94vw, 500px);">
+    <div class="dialog-head">
+      <h1 id="dlg-entity-title">Form Data</h1>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDialog('dlg-entity')">Tutup</button>
+    </div>
+    <form id="form-entity" onsubmit="submitEntityForm(event)">
+      <div class="dialog-body" id="dlg-entity-body"></div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('dlg-entity')">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-entity">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- DIALOG PASTE EXCEL MASSAL -->
+  <dialog id="dlg-excel" class="app-dialog" closedby="any" aria-labelledby="dlg-excel-title" style="width:min(95vw, 760px);">
+    <div class="dialog-head">
+      <h1 id="dlg-excel-title">Paste Data dari Excel</h1>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDialog('dlg-excel')">Tutup</button>
+    </div>
+    <div class="dialog-body">
+      <div class="toolbar" style="margin-bottom:0.75rem;">
+        <p id="dlg-excel-guide" style="font-size:0.84rem; color:var(--ink-secondary); margin:0; flex:1;"></p>
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-soft btn-sm" onclick="downloadMasterTemplateCsv()">Download Template CSV</button>
+          <input id="dlg-excel-file" type="file" accept=".csv,.txt" class="hidden" onchange="handleMasterFileUpload(this)">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('dlg-excel-file').click()">Upload File CSV</button>
+        </div>
+      </div>
+
+      <div id="dlg-excel-siswa-kelas-wrap" class="hidden" style="background:#FAFAF8; border:1px solid var(--border-soft); border-radius:14px; padding:0.75rem; margin-bottom:0.85rem;">
+        <div class="form-grid-2" style="align-items:end;">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label" for="dlg-excel-default-kelas">Kelas Tujuan Default (jika paste nama saja)</label>
+            <select id="dlg-excel-default-kelas" class="select" onchange="onExcelDefaultKelasChange()"></select>
+          </div>
+          <div id="dlg-excel-new-kelas-wrap" class="field-group hidden" style="margin-bottom:0;">
+            <label class="field-label" for="dlg-excel-new-kelas">Nama Kelas Baru</label>
+            <input id="dlg-excel-new-kelas" class="input" type="text" placeholder="Contoh: X IPA 3" oninput="previewExcelEntity()">
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="dlg-excel-input">Atau Tempel (Ctrl+V) baris data dari Excel / Sheets / WhatsApp</label>
+        <textarea id="dlg-excel-input" class="textarea" oninput="previewExcelEntity()"></textarea>
+      </div>
+      <div id="dlg-excel-autokelas-wrap" class="hidden" style="margin-bottom:0.8rem;">
+        <label style="display:inline-flex; align-items:center; gap:0.5rem; font-size:0.84rem; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="dlg-excel-autokelas" checked>
+          <span>Buat Kelas baru otomatis jika nama kelas belum terdaftar</span>
+        </label>
+      </div>
+      <div id="dlg-excel-count" style="font-size:0.82rem; font-weight:700; margin-bottom:0.5rem;">0 baris siap diimpor</div>
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Pratinjau data Excel" style="max-block-size:240px;">
+        <table class="data-table">
+          <thead id="dlg-excel-thead"></thead>
+          <tbody id="dlg-excel-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" onclick="closeDialog('dlg-excel')">Batal</button>
+      <button type="button" class="btn btn-primary" id="btn-submit-excel" onclick="submitExcelEntity()" disabled>Simpan Massal</button>
+    </div>
+  </dialog>
+
+  <!-- DIALOG DOWNLOAD EXCEL REKAP PER KELAS -->
+  <dialog id="dlg-rekap-excel" class="app-dialog" closedby="any" aria-labelledby="dlg-rekap-excel-title" style="width:min(94vw, 520px);">
+    <div class="dialog-head">
+      <h1 id="dlg-rekap-excel-title">Download File Excel Rekap Nilai</h1>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDialog('dlg-rekap-excel')">Tutup</button>
+    </div>
+    <div class="dialog-body">
+      <p id="dlg-rekap-excel-info" style="font-size:0.85rem; color:var(--ink-secondary); margin-top:0;"></p>
+      <div class="field-group">
+        <label class="field-label" for="rek-excel-sort">Urutan Daftar Siswa di Excel</label>
+        <select id="rek-excel-sort" class="select">
+          <option value="NAME">Abjad Nama Siswa (A &ndash; Z) &mdash; Cocok untuk salin ke daftar absen</option>
+          <option value="SCORE">Nilai Tertinggi ke Terendah</option>
+        </select>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:1rem;">
+        <button type="button" class="btn btn-primary" id="btn-dl-excel-current" onclick="downloadRekapExcel('CURRENT')">
+          Download Excel Kelas Ini (.xlsx)
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-dl-excel-all" onclick="downloadRekapExcel('ALL')">
+          Download Excel Semua Kelas (1 File Multi-Sheet .xlsx)
+        </button>
+        <button type="button" class="btn btn-soft" id="btn-copy-excel-scores" onclick="copyRekapScoresToClipboard()">
+          Salin Kolom Nilai Kelas Ini (Siap Ctrl+V di Excel)
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- DIALOG PENGATURAN URL BACKEND GAS (MODE WEB/VERCEL) -->
+  <dialog id="dlg-gas-url" class="app-dialog" closedby="any" aria-labelledby="dlg-gas-title" style="width:min(94vw, 540px);">
+    <div class="dialog-head">
+      <h1 id="dlg-gas-title">URL Backend Google Apps Script</h1>
+      <button type="button" class="btn btn-soft btn-sm" onclick="closeDialog('dlg-gas-url')">Tutup</button>
+    </div>
+    <form onsubmit="submitGasUrlDialog(event)">
+      <div class="dialog-body">
+        <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:0;">
+          Tempel URL Web App Google Apps Script (<span class="mono">/exec</span>) Anda. Pastikan <span class="mono">code.gs</span> sudah diperbarui dengan fungsi <span class="mono">doPost</span> dan di-deploy dengan akses <strong>Anyone</strong>.
+        </p>
+        <div class="field-group" style="margin-bottom:0;">
+          <label class="field-label" for="dlg-gas-url-input">URL Web App GAS</label>
+          <input id="dlg-gas-url-input" class="input mono" type="url" required placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" class="btn btn-soft" onclick="resetGasUrlToDefault()">Reset Default</button>
+        <button type="button" class="btn btn-secondary" onclick="closeDialog('dlg-gas-url')">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan URL</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-host" id="toast-host" aria-live="polite"></div>
+
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <?!= include('js'); ?>
+</body>
+</html>
