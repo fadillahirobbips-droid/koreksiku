@@ -465,7 +465,10 @@
                     <strong style="font-size:0.86rem;">Input Sekali Isi (PG &amp; Essay)</strong>
                     <div style="font-size:0.75rem; color:var(--ink-secondary);">Ketik atau tempel langsung dari Excel &mdash; kotak jawaban &amp; nilai akhir langsung terisi otomatis.</div>
                   </div>
-                  <button type="button" class="btn btn-soft btn-sm" onclick="clearCurrentStudentDraft()">Kosongkan</button>
+                  <div class="toolbar-group">
+                    <button type="button" class="btn btn-soft btn-sm" onclick="fillAllMaxEssay()">Maks Semua</button>
+                    <button type="button" class="btn btn-soft btn-sm" onclick="clearCurrentStudentDraft()">Kosongkan</button>
+                  </div>
                 </div>
                 <div class="quick-fill-grid">
                   <div id="kor-quick-pg-wrap" class="field-group" style="margin-bottom:0;">
@@ -482,6 +485,10 @@
                     </div>
                     <div id="kor-quick-essay-chunks" class="pg-chunk-grid"></div>
                   </div>
+                </div>
+                <div class="toolbar-group" style="justify-content:flex-end; margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border-soft);">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="saveCurrentStudentCorrection(false)">Simpan Nilai</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="saveCurrentStudentCorrection(true)">Simpan &amp; Siswa Berikutnya</button>
                 </div>
               </div>
 
